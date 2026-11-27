@@ -4,6 +4,9 @@ import { getHiddenUserIds } from '../utils/blocks.js';
 
 const USER_FIELDS = 'name foundingMemberNumber';
 
+// Keep this list in sync with client/src/utils/milestones.js
+const MILESTONES = [3, 7, 14, 30, 60, 100];
+
 export const createProgress = async (req, res) => {
   try {
     const { body } = req.body ?? {};
@@ -38,6 +41,7 @@ export const createProgress = async (req, res) => {
     res.status(201).json({
       progress,
       streak: { current: user.currentStreak, longest: user.longestStreak },
+      milestone: MILESTONES.includes(user.currentStreak) ? user.currentStreak : null,
     });
   } catch (err) {
     if (err.name === 'ValidationError') {

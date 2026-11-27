@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { timeAgo } from '../utils/time.js'
 import ReportButton from '../components/ReportButton.jsx'
 import BlockButton from '../components/BlockButton.jsx'
+import UserName from '../components/UserName.jsx'
+import Celebration from '../components/Celebration.jsx'
+import ShareStreakButton from '../components/ShareStreakButton.jsx'
 
 const formatDay = (key) =>
   new Date(`${key}T00:00:00Z`).toLocaleDateString('en-IN', {
@@ -23,6 +26,7 @@ export default function Progress() {
   const [tab, setTab] = useState('community')
   const [refreshKey, setRefreshKey] = useState(0)
   const [pageError, setPageError] = useState('')
+  const [celebration, setCelebration] = useState(null)
 
   const [text, setText] = useState('')
   const [formError, setFormError] = useState('')
@@ -77,8 +81,9 @@ export default function Progress() {
 
     setSubmitting(true)
     try {
-      await api('/progress', { method: 'POST', body: { body: text.trim() } })
+      const data = await api('/progress', { method: 'POST', body: { body: text.trim() } })
       setText('')
+      if (data.milestone) setCelebration(data.milestone)
       if (page !== 1) {
         setFeedLoading(true)
         setPage(1)
@@ -134,9 +139,7 @@ export default function Progress() {
             <div className="flex flex-wrap items-center gap-6">
               <div>
                 <p className="text-3xl font-bold text-orange-500">🔥 {streak.current}</p>
-                <p className="text-xs text-slate-500">
-                  {streak.current === 1 ? 'day streak' : 'day streak'}
-                </p>
+                <p className="text-xs text-slate-500">day streak</p>
               </div>
               <div>
                 <p className="text-3xl font-bold text-slate-800">{streak.longest}</p>
@@ -144,6 +147,12 @@ export default function Progress() {
               </div>
             </div>
             <p className="mt-3 text-sm text-slate-600">{streakMessage}</p>
+
+            {streak.current > 0 && (
+              <div className="mt-3">
+                <ShareStreakButton streak={streak.current} />
+              </div>
+            )}
           </>
         )}
 
@@ -218,8 +227,9 @@ export default function Progress() {
                 >
                   <p className="whitespace-pre-wrap text-slate-800">{entry.body}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-                    <span>
-                      {isMine ? 'You' : entry.user?.name ?? 'Unknown'} · {timeAgo(entry.createdAt)}
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <UserName user={entry.user} you={isMine} />
+                      <span>· {timeAgo(entry.createdAt)}</span>
                     </span>
                     {!isMine && entry.user && (
                       <div className="flex items-center gap-3">
@@ -279,6 +289,10 @@ export default function Progress() {
             ))
           )}
         </section>
+      )}
+
+      {celebration && (
+        <Celebration milestone={celebration} onClose={() => setCelebration(null)} />
       )}
     </div>
   )

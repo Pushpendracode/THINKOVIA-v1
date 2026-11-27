@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import FoundingBadge from '../components/FoundingBadge.jsx'
 import BlockButton from '../components/BlockButton.jsx'
+import StreakBadges from '../components/StreakBadges.jsx'
+import ShareStreakButton from '../components/ShareStreakButton.jsx'
 
 const formatMonth = (iso) =>
   new Date(iso).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
@@ -111,7 +113,15 @@ function ProfileView({ id }) {
             Post today's progress →
           </Link>
         )}
+
+        {isMe && streak.current > 0 && (
+          <div className="mt-4">
+            <ShareStreakButton streak={streak.current} />
+          </div>
+        )}
       </section>
+
+      <StreakBadges longest={streak.longest} />
 
       <section className="grid grid-cols-3 gap-3">
         <Stat label="Doubts asked" value={stats.doubts} />
