@@ -1,6 +1,7 @@
 import CodeBlock from './CodeBlock.jsx'
 import ReportButton from './ReportButton.jsx'
 import BlockButton from './BlockButton.jsx'
+import UserName from './UserName.jsx'
 import { timeAgo } from '../utils/time.js'
 
 export default function AnswerCard({
@@ -27,8 +28,9 @@ export default function AnswerCard({
       <CodeBlock code={answer.codeSnippet} />
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-        <span>
-          {isMine ? 'You' : answer.author?.name ?? 'Unknown'} · {timeAgo(answer.createdAt)}
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          <UserName user={answer.author} you={isMine} />
+          <span>· {timeAgo(answer.createdAt)}</span>
         </span>
 
         <div className="flex items-center gap-3">

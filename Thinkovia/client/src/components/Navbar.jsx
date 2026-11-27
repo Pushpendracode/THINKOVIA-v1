@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import FoundingBadge from './FoundingBadge.jsx'
 
 const linkClass = ({ isActive }) =>
   `rounded-lg px-2.5 py-1.5 text-sm font-medium ${
@@ -12,9 +13,14 @@ export default function Navbar() {
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <Link to="/" className="text-lg font-bold text-indigo-600">
-          THINKOVIA
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/" className="text-lg font-bold text-indigo-600">
+            THINKOVIA
+          </Link>
+          <span className="hidden sm:inline">
+            <FoundingBadge number={user?.foundingMemberNumber} compact />
+          </span>
+        </div>
 
         <nav className="flex flex-wrap items-center gap-1">
           <NavLink to="/" end className={linkClass}>
@@ -23,11 +29,9 @@ export default function Navbar() {
           <NavLink to="/progress" className={linkClass}>
             Progress
           </NavLink>
-          <NavLink to="/blocked" className={linkClass}>
-            Blocked
+          <NavLink to={`/users/${user?.id}`} className={linkClass}>
+            Profile
           </NavLink>
-
-          <span className="ml-2 hidden text-sm text-slate-600 md:inline">Hi, {user?.name}</span>
 
           <button
             onClick={logout}

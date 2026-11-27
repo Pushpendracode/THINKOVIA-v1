@@ -1,5 +1,8 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Counter from '../models/Counter.js';
+
+const FOUNDING_LIMIT = 50;
 
 const signToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -11,14 +14,28 @@ const userResponse = (user) => ({
   name: user.name,
   email: user.email,
   role: user.role,
+  foundingMemberNumber: user.foundingMemberNumber ?? null,
 });
+
+// Hands out 1, 2, 3 ... one number per signup. Only the first 50 count as founding members.
+const nextFoundingNumber = async () => {
+  const counter = await Counter.findOneAndUpdate(
+    { _id: 'founding' },
+    { $inc: { seq: 1 } },
+    { upsert: true, returnDocument: 'after' }
+  );
+  return counter.seq <= FOUNDING_LIMIT ? counter.seq : undefined;
+};
 
 export const register = async (req, res) => {
   try {
-    const { name, email, password, isAdult } = req.body;
+    const { name, email, password, isAdult } = req.body ?? {};
 
     if (![name, email, password].every((v) => typeof v === 'string' && v.trim())) {
       return res.status(400).json({ message: 'Name, email and password are required' });
+    }
+    if (name.trim().length < 2 || name.trim().length > 50) {
+      return res.status(400).json({ message: 'Name must be between 2 and 50 characters' });
     }
     if (password.length < 8) {
       return res.status(400).json({ message: 'Password must be at least 8 characters' });
@@ -32,7 +49,8 @@ export const register = async (req, res) => {
       return res.status(409).json({ message: 'This email is already registered' });
     }
 
-    const user = await User.create({ name, email, password, isAdult });
+    const foundingMemberNumber = await nextFoundingNumber();
+    const user = await User.create({ name, email, password, isAdult, foundingMemberNumber });
     const token = signToken(user._id);
 
     res.status(201).json({ token, user: userResponse(user) });
@@ -48,7 +66,7 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
     if (typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ message: 'Email and password are required' });

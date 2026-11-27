@@ -3,6 +3,8 @@ import Doubt from '../models/Doubt.js';
 import Answer from '../models/Answer.js';
 import { getHiddenUserIds } from '../utils/blocks.js';
 
+const AUTHOR_FIELDS = 'name foundingMemberNumber';
+
 export const createAnswer = async (req, res) => {
   try {
     const { id } = req.params;
@@ -33,7 +35,7 @@ export const createAnswer = async (req, res) => {
     });
 
     await Doubt.updateOne({ _id: id }, { $inc: { answersCount: 1 } });
-    await answer.populate('author', 'name');
+    await answer.populate('author', AUTHOR_FIELDS);
 
     res.status(201).json({ answer });
   } catch (err) {
@@ -72,7 +74,7 @@ export const getAnswers = async (req, res) => {
     const answers = await Answer.find(filter)
       .sort({ isAccepted: -1, createdAt: 1 })
       .limit(50)
-      .populate('author', 'name');
+      .populate('author', AUTHOR_FIELDS);
 
     res.json({ answers });
   } catch (err) {
@@ -114,7 +116,7 @@ export const acceptAnswer = async (req, res) => {
     doubt.acceptedAnswer = answer._id;
     await doubt.save();
 
-    await answer.populate('author', 'name');
+    await answer.populate('author', AUTHOR_FIELDS);
 
     res.json({ doubt, answer });
   } catch (err) {

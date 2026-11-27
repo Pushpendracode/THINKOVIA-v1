@@ -2,6 +2,8 @@ import Progress from '../models/Progress.js';
 import { dayKey, previousDayKey } from '../utils/day.js';
 import { getHiddenUserIds } from '../utils/blocks.js';
 
+const USER_FIELDS = 'name foundingMemberNumber';
+
 export const createProgress = async (req, res) => {
   try {
     const { body } = req.body ?? {};
@@ -31,7 +33,7 @@ export const createProgress = async (req, res) => {
     user.lastProgressDay = today;
     await user.save();
 
-    await progress.populate('user', 'name');
+    await progress.populate('user', USER_FIELDS);
 
     res.status(201).json({
       progress,
@@ -63,7 +65,7 @@ export const getFeed = async (req, res) => {
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
-        .populate('user', 'name currentStreak'),
+        .populate('user', USER_FIELDS),
       Progress.countDocuments(filter),
     ]);
 

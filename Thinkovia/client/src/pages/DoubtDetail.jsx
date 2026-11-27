@@ -8,6 +8,7 @@ import AnswerCard from '../components/AnswerCard.jsx'
 import AnswerForm from '../components/AnswerForm.jsx'
 import ReportButton from '../components/ReportButton.jsx'
 import BlockButton from '../components/BlockButton.jsx'
+import UserName from '../components/UserName.jsx'
 
 export default function DoubtDetail() {
   const { id } = useParams()
@@ -129,8 +130,10 @@ export default function DoubtDetail() {
         )}
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-          <span>
-            Asked by {isOwner ? 'you' : doubt.author?.name ?? 'Unknown'} · {timeAgo(doubt.createdAt)}
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <span>Asked by</span>
+            <UserName user={doubt.author} you={isOwner} />
+            <span>· {timeAgo(doubt.createdAt)}</span>
           </span>
 
           {!isOwner && doubt.author && (

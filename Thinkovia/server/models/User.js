@@ -48,6 +48,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    foundingMemberNumber: {
+      type: Number,
+      min: 1,
+    },
     blockedUsers: [
       {
         type: mongoose.Schema.Types.ObjectId,

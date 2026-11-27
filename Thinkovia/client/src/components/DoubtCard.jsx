@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { timeAgo } from '../utils/time.js'
+import FoundingBadge from './FoundingBadge.jsx'
 
 export default function DoubtCard({ doubt }) {
   const solved = doubt.status === 'solved'
@@ -35,10 +36,14 @@ export default function DoubtCard({ doubt }) {
         </div>
       )}
 
-      <p className="mt-3 text-xs text-slate-500">
-        {doubt.author?.name ?? 'Unknown'} · {timeAgo(doubt.createdAt)} ·{' '}
-        {doubt.answersCount} {doubt.answersCount === 1 ? 'answer' : 'answers'}
-      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+        <span>{doubt.author?.name ?? 'Unknown'}</span>
+        <FoundingBadge number={doubt.author?.foundingMemberNumber} compact />
+        <span>
+          · {timeAgo(doubt.createdAt)} · {doubt.answersCount}{' '}
+          {doubt.answersCount === 1 ? 'answer' : 'answers'}
+        </span>
+      </div>
     </Link>
   )
 }

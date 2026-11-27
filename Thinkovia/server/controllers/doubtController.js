@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import Doubt from '../models/Doubt.js';
 import { getHiddenUserIds } from '../utils/blocks.js';
 
+const AUTHOR_FIELDS = 'name foundingMemberNumber';
+
 const cleanTags = (tags) => {
   if (!Array.isArray(tags)) return [];
   const cleaned = tags
@@ -27,7 +29,7 @@ export const createDoubt = async (req, res) => {
       tags: cleanTags(tags),
     });
 
-    await doubt.populate('author', 'name');
+    await doubt.populate('author', AUTHOR_FIELDS);
 
     res.status(201).json({ doubt });
   } catch (err) {
@@ -64,7 +66,7 @@ export const getDoubts = async (req, res) => {
         .skip((page - 1) * limit)
         .limit(limit)
         .select('-codeSnippet')
-        .populate('author', 'name'),
+        .populate('author', AUTHOR_FIELDS),
       Doubt.countDocuments(filter),
     ]);
 
@@ -89,7 +91,7 @@ export const getDoubt = async (req, res) => {
       return res.status(400).json({ message: 'Invalid doubt id' });
     }
 
-    const doubt = await Doubt.findById(id).populate('author', 'name');
+    const doubt = await Doubt.findById(id).populate('author', AUTHOR_FIELDS);
 
     if (!doubt) {
       return res.status(404).json({ message: 'Doubt not found' });
