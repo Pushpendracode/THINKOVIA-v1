@@ -52,6 +52,10 @@ const userSchema = new mongoose.Schema(
       type: Number,
       min: 1,
     },
+    onboardingDismissed: {
+      type: Boolean,
+      default: false,
+    },
     blockedUsers: [
       {
         type: mongoose.Schema.Types.ObjectId,

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import DoubtCard from '../components/DoubtCard.jsx'
+import WelcomeChecklist from '../components/WelcomeChecklist.jsx'
 
 const FILTERS = [
   { value: '', label: 'All' },
@@ -55,6 +56,8 @@ export default function Home() {
 
   return (
     <div className="space-y-4">
+      <WelcomeChecklist />
+
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-slate-900">Doubts</h1>
         <Link
