@@ -11,8 +11,11 @@ export default function AnswerCard({
   accepting,
   onAccept,
   onBlocked,
+  onHelpful,
+  voting,
 }) {
   const isMine = answer.author?._id === currentUserId
+  const helpfulCount = answer.helpfulCount ?? 0
 
   return (
     <div
@@ -33,7 +36,28 @@ export default function AnswerCard({
           <span>· {timeAgo(answer.createdAt)}</span>
         </span>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {isMine ? (
+            helpfulCount > 0 && (
+              <span className="font-medium text-slate-600">
+                👍 {helpfulCount} found this helpful
+              </span>
+            )
+          ) : (
+            <button
+              onClick={() => onHelpful(answer._id)}
+              disabled={voting}
+              aria-pressed={Boolean(answer.helpfulByMe)}
+              className={`rounded-lg border px-3 py-1 font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
+                answer.helpfulByMe
+                  ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700'
+                  : 'border-slate-300 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              👍 Helpful{helpfulCount > 0 ? ` · ${helpfulCount}` : ''}
+            </button>
+          )}
+
           {canAccept && !answer.isAccepted && (
             <button
               onClick={() => onAccept(answer._id)}

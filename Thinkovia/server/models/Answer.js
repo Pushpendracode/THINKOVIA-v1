@@ -29,6 +29,15 @@ const answerSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    helpfulCount: {
+      type: Number,
+      default: 0,
+    },
+    helpfulBy: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+      default: [],
+      select: false,
+    },
   },
   { timestamps: true }
 );

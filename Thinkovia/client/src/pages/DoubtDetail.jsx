@@ -20,6 +20,7 @@ export default function DoubtDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [acceptingId, setAcceptingId] = useState('')
+  const [votingId, setVotingId] = useState('')
   const [actionError, setActionError] = useState('')
 
   useEffect(() => {
@@ -64,6 +65,25 @@ export default function DoubtDetail() {
       setActionError(err.message)
     } finally {
       setAcceptingId('')
+    }
+  }
+
+  const handleHelpful = async (answerId) => {
+    setActionError('')
+    setVotingId(answerId)
+    try {
+      const res = await api(`/answers/${answerId}/helpful`, { method: 'POST' })
+      setAnswers((list) =>
+        list.map((a) =>
+          a._id === answerId
+            ? { ...a, helpfulCount: res.helpfulCount, helpfulByMe: res.helpful }
+            : a
+        )
+      )
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setVotingId('')
     }
   }
 
@@ -172,6 +192,8 @@ export default function DoubtDetail() {
               accepting={acceptingId === answer._id}
               onAccept={handleAccept}
               onBlocked={handleAnswerAuthorBlocked}
+              onHelpful={handleHelpful}
+              voting={votingId === answer._id}
             />
           ))
         )}

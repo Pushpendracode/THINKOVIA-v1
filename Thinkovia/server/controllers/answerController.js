@@ -71,10 +71,20 @@ export const getAnswers = async (req, res) => {
       filter.author = { $nin: hidden };
     }
 
-    const answers = await Answer.find(filter)
-      .sort({ isAccepted: -1, createdAt: 1 })
+    const docs = await Answer.find(filter)
+      .select('+helpfulBy')
+      .sort({ isAccepted: -1, helpfulCount: -1, createdAt: 1 })
       .limit(50)
       .populate('author', AUTHOR_FIELDS);
+
+    // Never send the list of voters, only the count and whether the current user voted
+    const answers = docs.map((doc) => {
+      const obj = doc.toObject();
+      obj.helpfulCount = obj.helpfulCount ?? 0;
+      obj.helpfulByMe = (doc.helpfulBy ?? []).some((uid) => uid.equals(req.user._id));
+      delete obj.helpfulBy;
+      return obj;
+    });
 
     res.json({ answers });
   } catch (err) {
@@ -119,6 +129,59 @@ export const acceptAnswer = async (req, res) => {
     await answer.populate('author', AUTHOR_FIELDS);
 
     res.json({ doubt, answer });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Something went wrong' });
+  }
+};
+
+// Vote or un-vote an answer as helpful
+export const toggleHelpful = async (req, res) => {
+  try {
+    const { answerId } = req.params;
+    const userId = req.user._id;
+
+    if (!mongoose.isValidObjectId(answerId)) {
+      return res.status(400).json({ message: 'Invalid answer id' });
+    }
+
+    const answer = await Answer.findById(answerId).select('author');
+    if (!answer) {
+      return res.status(404).json({ message: 'Answer not found' });
+    }
+
+    if (answer.author.equals(userId)) {
+      return res.status(403).json({ message: 'You cannot vote on your own answer' });
+    }
+
+    const hidden = await getHiddenUserIds(req.user);
+    if (hidden.some((h) => h.equals(answer.author))) {
+      return res.status(404).json({ message: 'Answer not found' });
+    }
+
+    // Try to add the vote. This only matches if the user has not voted yet.
+    let updated = await Answer.findOneAndUpdate(
+      { _id: answerId, helpfulBy: { $ne: userId } },
+      { $addToSet: { helpfulBy: userId }, $inc: { helpfulCount: 1 } },
+      { new: true }
+    ).select('helpfulCount');
+
+    if (updated) {
+      return res.json({ helpful: true, helpfulCount: updated.helpfulCount });
+    }
+
+    // Already voted: remove the vote
+    updated = await Answer.findOneAndUpdate(
+      { _id: answerId, helpfulBy: userId },
+      { $pull: { helpfulBy: userId }, $inc: { helpfulCount: -1 } },
+      { new: true }
+    ).select('helpfulCount');
+
+    if (!updated) {
+      return res.status(409).json({ message: 'Please try again' });
+    }
+
+    res.json({ helpful: false, helpfulCount: Math.max(updated.helpfulCount, 0) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Something went wrong' });
