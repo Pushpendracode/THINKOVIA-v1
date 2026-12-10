@@ -1,8 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PublicHeader from '../components/PublicHeader.jsx'
 import PublicFooter from '../components/PublicFooter.jsx'
 import Reveal from '../components/Reveal.jsx'
+
+// Hide the member count until it reaches this number. Set to 0 to always show it.
+const MIN_TO_SHOW = 10
 
 const STEPS = [
   {
@@ -85,7 +88,7 @@ function PreviewCard() {
         </p>
 
         <div className="mt-2 flex items-start justify-between gap-3">
-         <p className="font-semibold text-slate-900">Why does my useEffect run twice?</p>
+          <p className="font-semibold text-slate-900">Why does my useEffect run twice?</p>
           <span className="shrink-0 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">
             Solved
           </span>
@@ -125,12 +128,55 @@ function PreviewCard() {
   )
 }
 
+function CommunityStats({ stats }) {
+  if (!stats) return null
+
+  const spotsLeft = Math.max(stats.foundingLimit - stats.foundingTaken, 0)
+  const showCount = stats.users >= MIN_TO_SHOW
+
+  return (
+    <div
+      className="anim-fade-up mt-4 flex flex-wrap items-center gap-2 text-sm"
+      style={{ animationDelay: '450ms' }}
+    >
+      {showCount && (
+        <span className="rounded-full bg-white px-3 py-1 font-medium text-slate-700 ring-1 ring-slate-200">
+          👥 {stats.users} learners have joined
+        </span>
+      )}
+      {spotsLeft > 0 && (
+        <span className="rounded-full bg-amber-50 px-3 py-1 font-medium text-amber-800 ring-1 ring-amber-200">
+          ⭐ {spotsLeft} of {stats.foundingLimit} Founding Member spots left
+        </span>
+      )}
+    </div>
+  )
+}
+
 export default function Landing() {
+  const [stats, setStats] = useState(null)
+
   // Wake the backend up in the background so signup feels fast
   useEffect(() => {
     const api = import.meta.env.VITE_API_URL
     if (!api) return
     fetch(`${api}/health`).catch(() => {})
+  }, [])
+
+  // Public signup numbers (counts only)
+  useEffect(() => {
+    const api = import.meta.env.VITE_API_URL
+    if (!api) return
+    let active = true
+    fetch(`${api}/stats`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.users === 'number') setStats(data)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
   }, [])
 
   return (
@@ -184,6 +230,8 @@ export default function Landing() {
               <p className="anim-fade-up mt-3 text-sm text-slate-500" style={{ animationDelay: '400ms' }}>
                 Free to join. 18+ only.
               </p>
+
+              <CommunityStats stats={stats} />
             </div>
 
             <div className="anim-fade-up pb-6" style={{ animationDelay: '250ms' }}>

@@ -9,6 +9,7 @@ import doubtRoutes from './routes/doubtRoutes.js';
 import progressRoutes from './routes/progressRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import statsRoutes from './routes/statsRoutes.js';
 
 if (!process.env.MONGO_URI) {
   console.error('MONGO_URI is not set');
@@ -61,6 +62,7 @@ app.use('/api/doubts', doubtRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/stats', statsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
