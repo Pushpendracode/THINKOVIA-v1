@@ -42,6 +42,40 @@ const FEATURES = [
   },
 ]
 
+const TOPICS = [
+  'React and hooks',
+  'JavaScript basics and async code',
+  'HTML and CSS layouts',
+  'Node.js and Express',
+  'MongoDB and databases',
+  'Git and GitHub',
+  'Debugging errors',
+  'Projects and portfolios',
+]
+
+const FAQS = [
+  {
+    q: 'Is THINKOVIA free?',
+    a: 'Yes. THINKOVIA is free to join and use during the beta.',
+  },
+  {
+    q: 'Who can join THINKOVIA?',
+    a: 'Beginner developers and students in India who are 18 or older. You confirm your age when you sign up.',
+  },
+  {
+    q: 'Can I ask my coding doubts in Hinglish?',
+    a: 'Yes. You can post in English or Hinglish, whichever feels natural to you.',
+  },
+  {
+    q: 'What is a streak?',
+    a: 'A streak counts the days in a row that you post a short progress update about what you learned. Miss a day and it starts again from one.',
+  },
+  {
+    q: 'How do I keep the community safe?',
+    a: 'Every post and answer has a report button, and you can block any user. Read the community rules to see what is not allowed.',
+  },
+]
+
 function PreviewCard() {
   return (
     <div className="anim-float relative mx-auto w-full max-w-md">
@@ -124,8 +158,9 @@ export default function Landing() {
                 className="anim-fade-up mt-4 text-lg text-slate-600"
                 style={{ animationDelay: '200ms' }}
               >
-                THINKOVIA is a community for beginner developers and students. Get answers from
-                peers, build a daily streak, and learn together. Post in English or Hinglish.
+                THINKOVIA is a free coding doubt community for beginner developers and students in
+                India. Ask your coding doubts, get answers from peers, build a daily learning
+                streak, and grow together. Post in English or Hinglish.
               </p>
 
               <div
@@ -203,6 +238,60 @@ export default function Landing() {
                 </Reveal>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-4 py-16">
+          <Reveal>
+            <h2 className="text-center text-3xl font-bold tracking-tight">
+              What can you ask about?
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-center text-slate-600">
+              Any coding doubt a beginner has. Here are some topics people ask about.
+            </p>
+          </Reveal>
+
+          <ul className="mt-8 flex flex-wrap justify-center gap-3">
+            {TOPICS.map((topic) => (
+              <li
+                key={topic}
+                className="rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700"
+              >
+                {topic}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="bg-slate-50">
+          <div className="mx-auto max-w-3xl px-4 py-16">
+            <Reveal>
+              <h2 className="text-center text-3xl font-bold tracking-tight">
+                Frequently asked questions
+              </h2>
+            </Reveal>
+
+            <div className="mt-8 space-y-3">
+              {FAQS.map((item) => (
+                <details
+                  key={item.q}
+                  className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
+                >
+                  <summary className="cursor-pointer font-semibold text-slate-900">
+                    {item.q}
+                  </summary>
+                  <p className="mt-2 text-slate-600">{item.a}</p>
+                </details>
+              ))}
+            </div>
+
+            <p className="mt-6 text-center text-sm text-slate-500">
+              Read the{' '}
+              <Link to="/rules" className="font-medium text-indigo-600 hover:underline">
+                community rules
+              </Link>
+              .
+            </p>
           </div>
         </section>
 
