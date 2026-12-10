@@ -4,7 +4,7 @@ import { api } from '../api.js'
 
 const STEPS = [
   { key: 'askedDoubt', label: 'Ask your first doubt', to: '/doubts/new', cta: 'Ask' },
-  { key: 'answeredDoubt', label: "Answer someone's doubt", to: '/', cta: 'Browse' },
+  { key: 'answeredDoubt', label: "Answer someone's doubt", scrollTo: 'doubts-list', cta: 'Browse' },
   { key: 'postedProgress', label: 'Post your progress and start a streak', to: '/progress', cta: 'Post' },
 ]
 
@@ -36,6 +36,13 @@ export default function WelcomeChecklist() {
       // hidden for this session even if the request fails
     }
   }
+
+  const scrollToTarget = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const ctaClass =
+    'rounded-lg bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 hover:bg-indigo-100'
 
   return (
     <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-indigo-200">
@@ -74,14 +81,16 @@ export default function WelcomeChecklist() {
                 <span className="mr-2">{done ? '✅' : '⬜'}</span>
                 {s.label}
               </span>
-              {!done && (
-                <Link
-                  to={s.to}
-                  className="rounded-lg bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
-                >
-                  {s.cta}
-                </Link>
-              )}
+              {!done &&
+                (s.scrollTo ? (
+                  <button onClick={() => scrollToTarget(s.scrollTo)} className={ctaClass}>
+                    {s.cta}
+                  </button>
+                ) : (
+                  <Link to={s.to} className={ctaClass}>
+                    {s.cta}
+                  </Link>
+                ))}
             </li>
           )
         })}

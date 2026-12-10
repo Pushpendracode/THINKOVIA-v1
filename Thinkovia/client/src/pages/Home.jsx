@@ -59,7 +59,7 @@ export default function Home() {
       <WelcomeChecklist />
 
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-slate-900">Doubts</h1>
+        <h1 id="doubts-list" className="text-2xl font-bold text-slate-900">Doubts</h1>
         <Link
           to="/doubts/new"
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
