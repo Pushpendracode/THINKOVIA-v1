@@ -197,7 +197,7 @@ export default function Landing() {
                 className="anim-fade-up mt-4 text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl"
                 style={{ animationDelay: '100ms' }}
               >
-                Ask doubts. Share progress. Grow together.
+                Ask coding doubts. Share progress. Grow together.
               </h1>
 
               <p
