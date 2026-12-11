@@ -7,8 +7,14 @@ export default function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link to="/" className="text-lg font-bold tracking-tight text-indigo-600">
-          THINKOVIA
+        <Link to="/" aria-label="THINKOVIA home">
+          <img
+            src="/thinkovia-horizontal-color-light.svg"
+            alt="THINKOVIA"
+            className="h-8 w-auto"
+            width="147"
+            height="32"
+          />
         </Link>
 
         <nav className="flex items-center gap-2 text-sm">
