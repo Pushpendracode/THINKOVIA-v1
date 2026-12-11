@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import AuthLayout from '../components/AuthLayout.jsx'
 
 export default function Login() {
   const { login } = useAuth()
+  const location = useLocation()
+  const notice = location.state?.message
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -28,6 +30,12 @@ export default function Login() {
   return (
     <AuthLayout title="Welcome back" subtitle="Log in to continue your learning streak.">
       <form onSubmit={handleSubmit} className="space-y-4">
+        {notice && !error && (
+          <div role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+            {notice}
+          </div>
+        )}
+
         {error && (
           <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}
@@ -51,9 +59,14 @@ export default function Login() {
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-            Password
-          </label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+              Password
+            </label>
+            <Link to="/forgot-password" className="text-sm font-medium text-indigo-600 hover:underline">
+              Forgot password?
+            </Link>
+          </div>
           <input
             id="password"
             name="password"

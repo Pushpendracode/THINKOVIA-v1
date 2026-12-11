@@ -32,6 +32,11 @@ export default function Navbar() {
           <NavLink to={`/users/${user?.id}`} className={linkClass}>
             Profile
           </NavLink>
+          {user?.role === 'admin' && (
+            <NavLink to="/admin/reports" className={linkClass}>
+              Reports
+            </NavLink>
+          )}
 
           <button
             onClick={logout}
