@@ -1,6 +1,7 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { createDoubt, getDoubts, getDoubt } from '../controllers/doubtController.js';
+import { getHighlights } from '../controllers/highlightsController.js';
 import { createAnswer, getAnswers, acceptAnswer } from '../controllers/answerController.js';
 import { protect } from '../middleware/auth.js';
 
@@ -21,6 +22,7 @@ const createAnswerLimiter = rateLimit({
 router.use(protect);
 
 router.get('/', getDoubts);
+router.get('/highlights', getHighlights);
 router.post('/', createDoubtLimiter, createDoubt);
 router.get('/:id', getDoubt);
 
